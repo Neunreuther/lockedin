@@ -3,8 +3,9 @@
 - [x] 1. Préparer le repo (`data/` ignoré, projet uv, webcam et Mirage vérifiés)
 - [ ] 2. Tester Mirage
   - [x] Scripts `take_samples.py` et `try_mirage.py`
-  - [ ] Alex : prendre les 48 photos
-  - [ ] Régler le formulaire sur `data/tryout`, puis mesurer sur `data/samples`
+  - [x] Alex : prendre les 48 photos
+  - [x] Mesurer Mirage : absence OK, téléphone et regard ratés (voir `docs/journal.md`)
+  - [ ] Tester YOLOX (téléphone) et YuNet (visage) sur les mêmes photos
   - [ ] Décision avec Alex
 - [ ] 3. Logique sans caméra (session, scoring, storage)
 - [ ] 4. Vraie session (camera, detector, commande start)

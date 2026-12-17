@@ -224,3 +224,6 @@ __marimo__/
 
 # lockedin: photos and session data must never be committed
 /data/
+
+# Downloaded model weights
+/models/
