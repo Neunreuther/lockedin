@@ -34,9 +34,20 @@ Règle de départ : tout tourne sur mon PC, aucune image n'en sort.
 
 **La leçon :** tester le point le plus risqué avant de construire l'app. L'échec n'a coûté que deux petits scripts et quelques minutes de photos.
 
-## Épisode 2 : une équipe de spécialistes (en cours)
+## Épisode 2 : une équipe de spécialistes (17 décembre 2026, en cours)
 
-L'idée : Mirage garde l'absence, YOLOX cherche le téléphone et YuNet suit l'orientation du visage. Mêmes photos, mêmes seuils.
+**L'équipe :** YOLOX (36 Mo) cherche les personnes et les téléphones. YuNet (0,23 Mo) trouve le visage, et la position du nez par rapport aux yeux indique si la tête est tournée. Mêmes 40 photos, règles fixées avant la mesure.
+
+| Signal | Mirage | YOLOX + YuNet |
+|---|---|---|
+| Regard ailleurs | aucun signal exploitable | 10/10, 0 fausse alerte en « concentré » |
+| Absent | 8/10 | 8/10 |
+| Téléphone | 1/10 | 0/10 |
+| Temps par image | environ 3,4 s | environ 0,1 s |
+
+**La surprise :** le plus petit modèle, environ 100 fois plus léger que Mirage, règle le problème du regard. Il suit l'orientation de la tête, pas les yeux seuls.
+
+**Le mystère :** YOLOX a appris à reconnaître les téléphones, mais n'en voit aucun avec assez de certitude. Téléphone hors champ, trop petit, ou vu de dos dans la main ? À vérifier.
 
 ## Plans à filmer
 
