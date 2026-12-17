@@ -9,7 +9,7 @@
   - [x] Mesurer 4 scènes d'une minute
   - [x] Alex : spec adaptée validée ; Mirage gardé pour la vidéo, retiré à la fin
   - [ ] Confirmer les seuils sur de nouvelles scènes
-- [ ] 3. Logique sans caméra (session, scoring, storage)
+- [x] 3. Logique sans caméra (session, scoring, storage)
 - [ ] 4. Vraie session (camera, detector, commande start)
 - [ ] 5. Dashboard (commandes show et delete)
 - [ ] 6. Valider la V1

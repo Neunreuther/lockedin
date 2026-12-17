@@ -126,12 +126,12 @@ class Distraction:
     end_s: float
 
 
-def focus_score(duration_s: float, unknown_s: float, distractions: list[Distraction]) -> int | None:
+def focus_score(session: Session) -> int | None:
     """Return the share of observed time spent focused, from 0 to 100."""
-    observed_s = duration_s - unknown_s
+    observed_s = session.duration_s - sum(u.end_s - u.start_s for u in session.unknown)
     if observed_s <= 0:
         return None
-    distracted_s = sum(d.end_s - d.start_s for d in distractions)
+    distracted_s = sum(d.end_s - d.start_s for d in session.distractions)
     return round(100 * (observed_s - distracted_s) / observed_s)
 ```
 
