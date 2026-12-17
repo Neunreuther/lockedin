@@ -49,6 +49,16 @@ Règle de départ : tout tourne sur mon PC, aucune image n'en sort.
 
 **Le mystère :** YOLOX a appris à reconnaître les téléphones, mais n'en voit aucun avec assez de certitude. Téléphone hors champ, trop petit, ou vu de dos dans la main ? À vérifier.
 
+## Épisode 3 : et si le téléphone était un regard vers le bas ? (en cours)
+
+**L'idée :** souvent, la webcam ne voit même pas le téléphone. Mais elle voit les yeux se baisser.
+
+**Le modèle :** Face Landmarker, de Google (3,8 Mo). Il mesure à quel point les yeux regardent vers le bas. Sur les photos : tête tournée 10/10, absence 9/10. Pour le regard baissé, avec un seuil de 0,30, il trouve 4 des 8 photos « téléphone » valables, mais aussi 3 photos « concentré » sur 10.
+
+**Le piège :** la bibliothèque MediaPipe envoie des statistiques d'utilisation à Google (pas les images). Repéré après un premier essai, pas avant. Solution : faire tourner les mêmes fichiers avec OpenCV. Les résultats sont presque identiques (0,06 d'écart moyen pour les yeux, 2° pour la tête), et plus rien ne sort du PC.
+
+**La suite :** une photo ne distingue pas un clignement d'un regard baissé. On passe donc à des séquences d'une minute, à 4 mesures par seconde : lecture, clavier, téléphone visible, téléphone caché. Le script n'enregistre que des chiffres.
+
 ## Plans à filmer
 
 - La prise des photos de test, avec les bips.
