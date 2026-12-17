@@ -81,6 +81,19 @@ Règle de départ : tout tourne sur mon PC, aucune image n'en sort.
 - le signal et son seuil ont été choisis après avoir vu les chiffres. Seules de nouvelles sessions prouveront que ça marche ;
 - lire une feuille ou un livre posé devant soi donnerait sans doute le même signal. L'app dira donc « regard baissé », et « téléphone » seulement quand elle le voit.
 
+## Benchmark des modèles
+
+| Modèle | Taille | Temps par image | Absent | Tête tournée | Téléphone visible | Téléphone caché |
+|---|---|---|---|---|---|---|
+| Mirage | 21,6 Mo | environ 3,4 s | 8/10 | raté | 1/10 (photos) | non testé |
+| YOLOX | 35,9 Mo | environ 0,1 s | 8/10 | non prévu pour | 0/10 (photos), **56/58** (scène) | 0/59 |
+| YuNet | 0,23 Mo | environ 0,01 s | non mesuré | **10/10** | non prévu pour | non prévu pour |
+| Face Landmarker | 3,8 Mo | environ 0,06 s | **9/10** | **10/10** | non prévu pour | **toute la scène** (paupières) |
+
+- Absent et tête tournée : 10 photos chacun. Téléphone : 10 photos, dont 2 à écarter après vérification, puis des scènes d'une minute.
+- Mirage n'a pas été testé sur les scènes : la comparaison sur le téléphone n'est donc équitable que sur les photos.
+- Le temps de Face Landmarker comprend YuNet, qui lui trouve le visage. Son 9/10 en absence a été mesuré avec la bibliothèque MediaPipe, pas encore avec la version OpenCV.
+
 ## Plans à filmer
 
 - La prise des photos de test, avec les bips.
