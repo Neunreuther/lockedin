@@ -35,6 +35,7 @@ L'app lit le visage environ 3 fois par seconde et cherche un téléphone une foi
 - Un décrochage commence à la première image concernée, pas au moment où le seuil est franchi.
 - Deux décrochages de même type séparés de moins de 5 s n'en font qu'un.
 - Un écart trop court pour devenir un décrochage compte comme du focus.
+- Sans mesure pendant plus de 5 s (PC en veille, par exemple), le temps passe en `unknown`.
 - Ces durées sont des valeurs de départ, regroupées dans `config.py`. On les ajustera après de vraies sessions.
 
 ### Photos
@@ -51,7 +52,7 @@ S'il n'y a aucun temps exploitable, le dashboard affiche « pas assez de donnée
 
 ### Conseil de pause
 
-- Une **période de focus** est le temps entre deux décrochages, ou entre un décrochage et le début ou la fin de la session. Celles de moins de 5 min sont ignorées.
+- Une **période de focus** est le temps entre deux décrochages, ou entre un décrochage et le début ou la fin de la session. Celles de moins de 5 min sont ignorées. Un trou `unknown` de 5 s ou plus coupe aussi une période.
 - Le **temps de concentration moyen** est la moyenne de ces périodes sur les 10 dernières sessions, celle-ci comprise.
 - Le conseil propose une pause 5 min avant cette moyenne, avec un minimum de 15 min. Exemple : « Tu tiens environ 35 min. Prévois une pause à 30 min. »
 - Sans période de 5 min ou plus, le dashboard indique qu'il manque de données.
@@ -70,7 +71,7 @@ Une page HTML locale, en français, qui affiche dans cet ordre :
 - **Python 3.14**, géré avec `uv` (tous deux déjà installés)
 - **opencv-python** : lecture de la webcam et exécution des modèles
 - **Modèles** (dans `models/`, hors de Git) : YOLOX (36 Mo, personne et téléphone), YuNet (0,23 Mo, visage) et Face Landmarker (3,8 Mo, paupières et tête)
-- **cactus-compute 4.3.1** : Mirage, utilisé pour les tests. Son rôle dans la V1 reste à décider.
+- **cactus-compute 4.3.1** : Mirage, gardé **provisoirement** pour filmer les tests de la vidéo. L'app ne l'utilise pas, et il sera retiré de la version finale.
 - **Jinja2** : génération du dashboard, avec du CSS et du JavaScript sans framework ni CDN
 - **pytest** et **ruff** : tests et qualité du code
 
@@ -174,6 +175,7 @@ Les seuils actuels viennent de quelques photos et d'une minute par scène. Ils r
 - [ ] Chaque décrochage a exactement une photo, et aucune autre image n'est écrite sur le disque.
 - [ ] Une fois les modèles téléchargés, une session complète fonctionne sans Internet.
 - [ ] Supprimer une session efface aussi ses photos.
+- [ ] Une fois les plans de la vidéo tournés, Mirage est retiré : dépendance `cactus-compute`, code et scripts `try_mirage.py` et `try_presence.py`. Le journal et l'historique Git en gardent la trace.
 
 ## Hors périmètre (plus tard)
 
@@ -189,4 +191,4 @@ La production de la vidéo elle-même ne fait pas partie de ce projet logiciel.
 
 ## Questions ouvertes
 
-1. **Mirage :** YOLOX et Face Landmarker couvrent tous les signaux. Est-ce qu'on lui garde un rôle, par exemple décrire le décor de la session sur le dashboard, ou est-ce qu'on le retire de la V1 ?
+Aucune pour l'instant.
