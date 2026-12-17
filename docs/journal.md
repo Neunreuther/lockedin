@@ -49,7 +49,7 @@ Règle de départ : tout tourne sur mon PC, aucune image n'en sort.
 
 **Le mystère :** YOLOX a appris à reconnaître les téléphones, mais n'en voit aucun avec assez de certitude. Téléphone hors champ, trop petit, ou vu de dos dans la main ? À vérifier.
 
-## Épisode 3 : et si le téléphone était un regard vers le bas ? (en cours)
+## Épisode 3 : et si le téléphone était un regard vers le bas ? (17 décembre 2026)
 
 **L'idée :** souvent, la webcam ne voit même pas le téléphone. Mais elle voit les yeux se baisser.
 
@@ -59,8 +59,31 @@ Règle de départ : tout tourne sur mon PC, aucune image n'en sort.
 
 **La suite :** une photo ne distingue pas un clignement d'un regard baissé. On passe donc à des séquences d'une minute, à 4 mesures par seconde : lecture, clavier, téléphone visible, téléphone caché. Le script n'enregistre que des chiffres.
 
+## Épisode 4 : quatre minutes qui changent tout (17 décembre 2026)
+
+**Le test :** quatre scènes d'une minute devant la webcam, en 1280 × 720 : lire à l'écran, taper un texte, scroller avec le téléphone visible, scroller avec le téléphone caché. Environ 3 mesures par seconde, uniquement des chiffres.
+
+| Scène | Téléphone vu par YOLOX | Paupières, médiane sur 8 s (min à max) |
+|---|---|---|
+| Lecture | 0/54 | 0,10 à 0,21 |
+| Clavier | 0/52 | 0,10 à 0,26 |
+| Téléphone visible | **56/58** | 0,12 à 0,17 |
+| Téléphone caché | 0/59 | **0,33 à 0,43** |
+
+**Premier retournement :** YOLOX, à 0/10 sur les photos, voit le téléphone 56 fois sur 58. Peut-être grâce à la résolution, ou parce que le téléphone était cette fois bien dans le champ. Les deux ont changé en même temps, donc on ne sait pas.
+
+**Deuxième retournement :** le signal prévu, « yeux baissés », ne sépare rien. C'est le signal « clignement » qui marche : quand on regarde ses genoux, les paupières restent à moitié fermées.
+
+**Pourquoi la durée compte :** un vrai clignement passe vite. La médiane sur 8 secondes l'efface et ne garde que les paupières baissées longtemps. Avec un seuil de 0,30, toutes les fenêtres « téléphone caché » ressortent, et aucune des trois autres scènes.
+
+**À ne pas survendre :**
+- une seule minute par scène, une seule personne, un seul éclairage ;
+- le signal et son seuil ont été choisis après avoir vu les chiffres. Seules de nouvelles sessions prouveront que ça marche ;
+- lire une feuille ou un livre posé devant soi donnerait sans doute le même signal. L'app dira donc « regard baissé », et « téléphone » seulement quand elle le voit.
+
 ## Plans à filmer
 
 - La prise des photos de test, avec les bips.
 - Le tableau de résultats où tout tombe dans la colonne « away ».
-- La comparaison des tailles et des résultats des trois modèles.
+- La comparaison des tailles et des résultats des quatre modèles.
+- Les quatre scènes, avec les courbes des paupières côte à côte.

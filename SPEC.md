@@ -7,7 +7,7 @@ Statut : validée
 Une app locale qui fait pour le deep work ce que l'Apple Watch fait pour le sommeil : tu lances une session, la webcam t'observe en silence, tu arrêtes, et tu découvres ton analyse.
 
 - **Utilisateur :** Alex d'abord, puis les spectateurs d'une vidéo YouTube et de shorts.
-- **Pourquoi :** un projet fun à présenter, qui montre ce que Mirage (Cactus Compute) sait faire en local.
+- **Pourquoi :** un projet fun à présenter, qui montre ce que de petits modèles de vision savent faire en local.
 
 ### Parcours
 
@@ -20,16 +20,18 @@ Une app locale qui fait pour le deep work ce que l'Apple Watch fait pour le somm
 
 ### Détection
 
-L'app analyse une image toutes les 2 secondes et lui donne un seul état. Si plusieurs s'appliquent, le premier de ce tableau l'emporte.
+L'app lit le visage environ 3 fois par seconde et cherche un téléphone une fois par seconde. Elle en tire un seul état. Si plusieurs s'appliquent, le premier de ce tableau l'emporte.
 
-| État | Signification | Devient un décrochage après |
-|---|---|---|
-| `absent` | personne sur le siège | 15 s |
-| `phone` | téléphone en main | 4 s |
-| `away` | regard détourné de l'écran | 10 s |
-| `focused` | aucun des cas ci-dessus | jamais |
-| `unknown` | caméra ou analyse en échec, PC en veille | jamais |
+| État | Signification | Comment | Devient un décrochage après |
+|---|---|---|---|
+| `absent` | personne sur le siège | aucun visage ni personne assez grands | 15 s |
+| `phone` | téléphone visible | YOLOX, score ≥ 0,25 | 4 s |
+| `away` | tête tournée | angle de plus de 20° | 10 s |
+| `down` | regard baissé (téléphone caché, feuille…) | paupières, médiane sur 8 s ≥ 0,30 | 8 s |
+| `focused` | aucun des cas ci-dessus | | jamais |
+| `unknown` | caméra ou analyse en échec, PC en veille | | jamais |
 
+- Le dashboard n'affiche « téléphone » que si l'app l'a vu. Sinon, il affiche « regard baissé ».
 - Un décrochage commence à la première image concernée, pas au moment où le seuil est franchi.
 - Deux décrochages de même type séparés de moins de 5 s n'en font qu'un.
 - Un écart trop court pour devenir un décrochage compte comme du focus.
@@ -66,8 +68,9 @@ Une page HTML locale, en français, qui affiche dans cet ordre :
 ## Stack technique
 
 - **Python 3.14**, géré avec `uv` (tous deux déjà installés)
-- **cactus-compute 4.3.1** : modèle Mirage, via `cactus.Mirage().extract(image, form)`
-- **opencv-python** : lecture de la webcam
+- **opencv-python** : lecture de la webcam et exécution des modèles
+- **Modèles** (dans `models/`, hors de Git) : YOLOX (36 Mo, personne et téléphone), YuNet (0,23 Mo, visage) et Face Landmarker (3,8 Mo, paupières et tête)
+- **cactus-compute 4.3.1** : Mirage, utilisé pour les tests. Son rôle dans la V1 reste à décider.
 - **Jinja2** : génération du dashboard, avec du CSS et du JavaScript sans framework ni CDN
 - **pytest** et **ruff** : tests et qualité du code
 
@@ -96,7 +99,8 @@ src/lockedin/
   cli.py          → commandes start, show, delete
   config.py       → durées et réglages
   camera.py       → lecture de la webcam
-  detector.py     → Mirage : une image donne un état
+  gaze.py         → visage : paupières et orientation de la tête
+  detector.py     → les signaux des modèles donnent un état
   session.py      → les états deviennent des décrochages
   scoring.py      → note, temps moyen, conseil de pause
   storage.py      → lecture et écriture des sessions
@@ -107,7 +111,7 @@ tests/            → tests automatiques
 data/             → sessions, photos et échantillons (jamais sur Git)
 ```
 
-`detector.py` est le seul fichier qui connaît Mirage. On pourra donc changer de modèle sans toucher au reste.
+Seuls `gaze.py` et `detector.py` connaissent les modèles. On pourra donc en changer sans toucher au reste.
 
 ## Style de code
 
@@ -134,27 +138,19 @@ def focus_score(duration_s: float, unknown_s: float, distractions: list[Distract
 
 - **Automatiques (pytest) :** `session.py`, `scoring.py` et `storage.py`, y compris les cas limites (session vide, seuil exact, décrochage en cours à l'arrêt, caméra perdue). Ils tournent sans webcam ni Mirage, avec un faux détecteur.
 - **Dashboard :** un test génère la page à partir d'une session d'exemple et vérifie la note, les blocs et l'absence d'URL externe.
-- **Mirage :** mesuré à part avec `scripts/try_mirage.py`, sur de vraies photos.
+- **Modèles :** mesurés à part avec les scripts `try_*.py` sur de vraies photos, et `record_scenes.py` sur des scènes filmées.
 - **Manuel :** une vraie session d'une heure avant de déclarer la V1 terminée.
 
-## Première étape : tester Mirage
+## Choix des modèles
 
-Tout le projet dépend de ce résultat, donc ce test passe avant le reste du code. On ne sait pas encore si Mirage distingue ces situations, ni à quelle vitesse il tourne sur ce PC.
+Mirage seul n'a pas atteint les seuils fixés (téléphone et regard ratés, trop lent). Les tests et leurs limites sont racontés dans `docs/journal.md`.
 
-**Protocole :** 40 photos prises avec la webcam, 10 par état (`focused`, `phone`, `away`, `absent`), en variant la lumière et la posture.
-
-**Mirage est retenu si :**
-
-- au moins 8 photos sur 10 sont reconnues pour chaque type de décrochage ;
-- au plus 1 photo `focused` sur 10 est prise pour un décrochage ;
-- l'analyse d'une image prend moins de 2 secondes.
-
-**Sinon**, on décide ensemble : simplifier le signal raté ou ajouter un outil spécialisé.
+Les seuils actuels viennent de quelques photos et d'une minute par scène. Ils restent à confirmer sur de nouvelles sessions.
 
 ## Limites
 
 **Toujours**
-- Garder les images sur le PC. Le seul accès réseau de l'app est le téléchargement initial du modèle (environ 22 Mo).
+- Garder les images sur le PC. Le seul accès réseau de l'app est le téléchargement initial des modèles.
 - Ignorer `data/` dans Git avant de prendre la moindre photo.
 - Libérer la webcam et sauvegarder la session à l'arrêt, même après une erreur.
 - Lancer les tests et le lint avant chaque commit.
@@ -165,18 +161,18 @@ Tout le projet dépend de ce résultat, donc ce test passe avant le reste du cod
 - Rendre le repo public ou choisir une licence.
 
 **Jamais**
-- Envoyer une image, une note ou une statistique à un service externe.
+- Envoyer une image, une note ou une statistique à un service externe, même par une bibliothèque (c'est pourquoi `mediapipe` est exclu).
 - Enregistrer la vidéo en continu.
 - Mettre sur Git des photos ou des données de session.
 
 ## Critères de succès
 
-- [ ] Sur une vraie session d'une heure, les trois types de décrochage, provoqués volontairement et notés à la main, apparaissent dans la frise à 10 s près.
+- [ ] Sur une vraie session d'une heure, les quatre types de décrochage, provoqués volontairement et notés à la main, apparaissent dans la frise à 10 s près.
 - [ ] Sur cette session, il y a au plus 2 faux décrochages.
 - [ ] Alex trouve la note juste en revoyant les photos.
 - [ ] Le dashboard s'ouvre moins de 5 s après l'arrêt.
 - [ ] Chaque décrochage a exactement une photo, et aucune autre image n'est écrite sur le disque.
-- [ ] Une fois le modèle téléchargé, une session complète fonctionne sans Internet.
+- [ ] Une fois les modèles téléchargés, une session complète fonctionne sans Internet.
 - [ ] Supprimer une session efface aussi ses photos.
 
 ## Hors périmètre (plus tard)
@@ -193,4 +189,4 @@ La production de la vidéo elle-même ne fait pas partie de ce projet logiciel.
 
 ## Questions ouvertes
 
-Aucune pour l'instant.
+1. **Mirage :** YOLOX et Face Landmarker couvrent tous les signaux. Est-ce qu'on lui garde un rôle, par exemple décrire le décor de la session sur le dashboard, ou est-ce qu'on le retire de la V1 ?
